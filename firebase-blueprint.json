@@ -1,0 +1,551 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Registered administrator UID record for RBAC verification",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "super_admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "SiteSetting": {
+      "title": "SiteSetting",
+      "description": "Global RaavanKingX branding, announcement popup, Telegram link, and website availability settings",
+      "type": "object",
+      "properties": {
+        "brandName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "poweredByText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "logoUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "loadingLogoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "loadingAnimation": {
+          "type": "string",
+          "enum": ["orbit", "pulse", "flip3d", "float", "radar", "none"]
+        },
+        "loadingDurationSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 15
+        },
+        "activationPhotoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["obsidian", "white", "black", "red_white"]
+        },
+        "textAccent": {
+          "type": "string",
+          "enum": ["default", "orange", "red", "white"]
+        },
+        "fontFamily": {
+          "type": "string",
+          "enum": ["modern", "editorial", "condensed", "clean", "mono"]
+        },
+        "homeBannerUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "homeBannerTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "homeBanners": {
+          "type": "array",
+          "description": "Up to 7 promotional home screen banners with caption & text style"
+        },
+        "websiteOpen": {
+          "type": "boolean"
+        },
+        "maintenanceTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "maintenanceMessage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "announcementEnabled": {
+          "type": "boolean"
+        },
+        "announcementTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "announcementBody": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "announcementImageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "announcementBlink": {
+          "type": "boolean"
+        },
+        "announcementStyle": {
+          "type": "string",
+          "enum": ["cyan", "urgent", "gold"]
+        },
+        "announcementPublishedAt": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "telegramEnabled": {
+          "type": "boolean"
+        },
+        "telegramGateEnabled": {
+          "type": "boolean"
+        },
+        "telegramGateSeconds": {
+          "type": "integer"
+        },
+        "telegramChannelName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "telegramUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "socialGateMode": {
+          "type": "string",
+          "enum": ["all_sequence", "any_one"]
+        },
+        "socialGateChannels": {
+          "type": "array",
+          "description": "Up to 10 sequential social media channels for the join gate"
+        },
+        "socialSectionEnabled": {
+          "type": "boolean"
+        },
+        "instagramUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "whatsappUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "ownerName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "ownerRole": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "ownerBio": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "ownerPhotoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "brandName",
+        "poweredByText",
+        "logoUrl",
+        "websiteOpen",
+        "announcementEnabled",
+        "telegramEnabled",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "AroLinksLinkConfig": {
+      "title": "AroLinksLinkConfig",
+      "description": "Existing AroLinks collection storing link sequences and destination configurations",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "destinationUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 500
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "customAlias": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "apiOptions": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["label", "destinationUrl", "sequence", "enabled", "createdAt", "updatedAt"]
+    },
+    "KeySettings": {
+      "title": "KeySettings",
+      "description": "Key generation, AroLinks ad page count, validity, and device binding settings",
+      "type": "object",
+      "properties": {
+        "arolinksEnabled": {
+          "type": "boolean"
+        },
+        "keyGenerationEnabled": {
+          "type": "boolean"
+        },
+        "keyVerificationRequired": {
+          "type": "boolean"
+        },
+        "botProtectionEnabled": {
+          "type": "boolean"
+        },
+        "adPageCount": {
+          "type": "integer"
+        },
+        "defaultDurationDays": {
+          "type": "integer"
+        },
+        "customDurationDays": {
+          "type": "integer"
+        },
+        "singleDeviceBinding": {
+          "type": "boolean"
+        },
+        "maxActivationsPerKey": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "arolinksEnabled",
+        "keyGenerationEnabled",
+        "adPageCount",
+        "defaultDurationDays",
+        "singleDeviceBinding",
+        "maxActivationsPerKey",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "KeyGenerationSession": {
+      "title": "KeyGenerationSession",
+      "description": "Tracks a device key-generation session across AroLinks verification steps",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deviceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed", "expired"]
+        },
+        "requiredSteps": {
+          "type": "integer"
+        },
+        "completedSteps": {
+          "type": "integer"
+        },
+        "issuedKeyCode": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sessionId",
+        "deviceId",
+        "status",
+        "requiredSteps",
+        "completedSteps",
+        "createdAt",
+        "expiresAt",
+        "updatedAt"
+      ]
+    },
+    "AccessKey": {
+      "title": "AccessKey",
+      "description": "Issued RaavanKingX activation key bound to device and validity rules",
+      "type": "object",
+      "properties": {
+        "keyCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "boundDeviceId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "durationDays": {
+          "type": "integer"
+        },
+        "isLifetime": {
+          "type": "boolean"
+        },
+        "maxActivations": {
+          "type": "integer"
+        },
+        "activationCount": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unused", "active", "expired", "revoked"]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["arolinks", "manual", "free_access"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "keyCode",
+        "durationDays",
+        "isLifetime",
+        "maxActivations",
+        "activationCount",
+        "status",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KeyActivation": {
+      "title": "KeyActivation",
+      "description": "Device activation and free-access grant records",
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "keyCode": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "accessType": {
+          "type": "string",
+          "enum": ["key", "free_access"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "revoked", "expired"]
+        },
+        "activatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["deviceId", "accessType", "status", "activatedAt", "updatedAt"]
+    },
+    "KeyAuditLog": {
+      "title": "KeyAuditLog",
+      "description": "Immutable admin and key-lifecycle audit trail",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["action", "actor", "targetId", "createdAt"]
+    },
+    "PublicAsset": {
+      "title": "PublicAsset",
+      "description": "Globally persisted uploaded images (logo, banners, owner photo, announcement) served via /api/media/:assetId across all Cloud Run containers",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["logo", "loading_logo", "activation_photo", "owner_photo", "banner", "announcement", "asset"]
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/png", "image/jpeg", "image/webp", "image/gif"]
+        },
+        "dataBase64": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 480000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": ["kind", "mimeType", "dataBase64", "updatedAt", "updatedBy"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role registry documents keyed by Firebase Auth UID"
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSetting" },
+      "description": "Global site configuration (main document)"
+    },
+    "/arolinksLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/AroLinksLinkConfig" },
+      "description": "Existing AroLinks configuration documents"
+    },
+    "/keySettings/{settingId}": {
+      "schema": { "$ref": "#/entities/KeySettings" },
+      "description": "Key generation and AroLinks ad page settings (main document)"
+    },
+    "/keyGenerationSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/KeyGenerationSession" },
+      "description": "Key generation sessions associated with device IDs"
+    },
+    "/accessKeys/{keyId}": {
+      "schema": { "$ref": "#/entities/AccessKey" },
+      "description": "Generated and manually issued activation keys"
+    },
+    "/keyActivations/{activationId}": {
+      "schema": { "$ref": "#/entities/KeyActivation" },
+      "description": "Device activation and free-access records"
+    },
+    "/keyAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/KeyAuditLog" },
+      "description": "Audit logs for key generation, activation, revocation, and resets"
+    },
+    "/publicAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/PublicAsset" },
+      "description": "Persistent image assets uploaded via Admin Panel for cross-container delivery"
+    }
+  }
+}

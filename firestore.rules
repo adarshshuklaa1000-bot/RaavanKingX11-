@@ -1,0 +1,440 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSafeUrlOrEmpty(val, maxLen) {
+      return val is string && val.size() <= maxLen && (
+        val == '' ||
+        val.matches('^(/[a-zA-Z0-9_.-][a-zA-Z0-9_./-]*(\\?[a-zA-Z0-9_.=&%-]+)?|[hH][tT][tT][pP][sS]?://[a-zA-Z0-9._-]+(:[0-9]+)?([/?#]\\S*)?)$')
+      );
+    }
+
+    function isSafeHttpUrl(val, maxLen) {
+      return val is string && val.size() >= 8 && val.size() <= maxLen &&
+        val.matches('^[hH][tT][tT][pP][sS]?://[a-zA-Z0-9._-]+(:[0-9]+)?([/?#]\\S*)?$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        ('email' in request.auth.token && request.auth.token.email is string && request.auth.token.email.lower() == 'h71515899@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidSiteSetting(data) {
+      return data.keys().hasAll([
+        'brandName',
+        'poweredByText',
+        'logoUrl',
+        'websiteOpen',
+        'announcementEnabled',
+        'telegramEnabled',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.keys().hasOnly([
+        'brandName',
+        'poweredByText',
+        'logoUrl',
+        'loadingLogoUrl',
+        'loadingAnimation',
+        'loadingDurationSeconds',
+        'activationPhotoUrl',
+        'themeMode',
+        'textAccent',
+        'fontFamily',
+        'homeBannerUrl',
+        'homeBannerTitle',
+        'homeBanners',
+        'websiteOpen',
+        'maintenanceTitle',
+        'maintenanceMessage',
+        'announcementEnabled',
+        'announcementTitle',
+        'announcementBody',
+        'announcementImageUrl',
+        'announcementBlink',
+        'announcementStyle',
+        'announcementPublishedAt',
+        'telegramEnabled',
+        'telegramGateEnabled',
+        'telegramGateSeconds',
+        'telegramChannelName',
+        'telegramUrl',
+        'socialGateMode',
+        'socialGateChannels',
+        'socialSectionEnabled',
+        'instagramUrl',
+        'youtubeUrl',
+        'whatsappUrl',
+        'ownerName',
+        'ownerRole',
+        'ownerBio',
+        'ownerPhotoUrl',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 60 &&
+      data.poweredByText is string && data.poweredByText.size() >= 1 && data.poweredByText.size() <= 80 &&
+      data.logoUrl is string && data.logoUrl.size() >= 1 && isSafeUrlOrEmpty(data.logoUrl, 500) &&
+      (!('loadingLogoUrl' in data) || isSafeUrlOrEmpty(data.loadingLogoUrl, 500)) &&
+      (!('loadingAnimation' in data) || data.loadingAnimation in ['orbit', 'pulse', 'flip3d', 'float', 'radar', 'none']) &&
+      (!('loadingDurationSeconds' in data) || (data.loadingDurationSeconds is number && data.loadingDurationSeconds >= 1 && data.loadingDurationSeconds <= 15)) &&
+      (!('activationPhotoUrl' in data) || isSafeUrlOrEmpty(data.activationPhotoUrl, 500)) &&
+      (!('themeMode' in data) || data.themeMode in ['obsidian', 'white', 'black', 'red_white']) &&
+      (!('textAccent' in data) || data.textAccent in ['default', 'orange', 'red', 'white']) &&
+      (!('fontFamily' in data) || data.fontFamily in ['modern', 'editorial', 'condensed', 'clean', 'mono']) &&
+      (!('homeBannerUrl' in data) || isSafeUrlOrEmpty(data.homeBannerUrl, 500)) &&
+      (!('homeBannerTitle' in data) || (data.homeBannerTitle is string && data.homeBannerTitle.size() <= 140)) &&
+      (!('homeBanners' in data) || (
+        data.homeBanners is list &&
+        data.homeBanners.size() <= 7 &&
+        (data.homeBanners.size() == 0 || (
+          data.homeBanners[0] is map &&
+          'imageUrl' in data.homeBanners[0] &&
+          isSafeUrlOrEmpty(data.homeBanners[0].imageUrl, 500)
+        ))
+      )) &&
+      data.websiteOpen is bool &&
+      (!('maintenanceTitle' in data) || (data.maintenanceTitle is string && data.maintenanceTitle.size() <= 120)) &&
+      (!('maintenanceMessage' in data) || (data.maintenanceMessage is string && data.maintenanceMessage.size() <= 500)) &&
+      data.announcementEnabled is bool &&
+      (!('announcementTitle' in data) || (data.announcementTitle is string && data.announcementTitle.size() <= 120)) &&
+      (!('announcementBody' in data) || (data.announcementBody is string && data.announcementBody.size() <= 600)) &&
+      (!('announcementImageUrl' in data) || isSafeUrlOrEmpty(data.announcementImageUrl, 500)) &&
+      (!('announcementBlink' in data) || data.announcementBlink is bool) &&
+      (!('announcementStyle' in data) || data.announcementStyle in ['cyan', 'urgent', 'gold']) &&
+      (!('announcementPublishedAt' in data) || (data.announcementPublishedAt is string && data.announcementPublishedAt.size() <= 60)) &&
+      data.telegramEnabled is bool &&
+      (!('telegramGateEnabled' in data) || data.telegramGateEnabled is bool) &&
+      (!('telegramGateSeconds' in data) || (data.telegramGateSeconds is number && data.telegramGateSeconds >= 1 && data.telegramGateSeconds <= 30)) &&
+      (!('telegramChannelName' in data) || (data.telegramChannelName is string && data.telegramChannelName.size() <= 80)) &&
+      (!('telegramUrl' in data) || isSafeUrlOrEmpty(data.telegramUrl, 300)) &&
+      (!('socialGateMode' in data) || data.socialGateMode in ['all_sequence', 'any_one']) &&
+      (!('socialGateChannels' in data) || (
+        data.socialGateChannels is list &&
+        data.socialGateChannels.size() <= 10 &&
+        (data.socialGateChannels.size() == 0 || (
+          data.socialGateChannels[0] is map &&
+          'url' in data.socialGateChannels[0] &&
+          isSafeUrlOrEmpty(data.socialGateChannels[0].url, 300)
+        ))
+      )) &&
+      (!('socialSectionEnabled' in data) || data.socialSectionEnabled is bool) &&
+      (!('instagramUrl' in data) || isSafeUrlOrEmpty(data.instagramUrl, 300)) &&
+      (!('youtubeUrl' in data) || isSafeUrlOrEmpty(data.youtubeUrl, 300)) &&
+      (!('whatsappUrl' in data) || isSafeUrlOrEmpty(data.whatsappUrl, 300)) &&
+      (!('ownerName' in data) || (data.ownerName is string && data.ownerName.size() <= 80)) &&
+      (!('ownerRole' in data) || (data.ownerRole is string && data.ownerRole.size() <= 80)) &&
+      (!('ownerBio' in data) || (data.ownerBio is string && data.ownerBio.size() <= 240)) &&
+      (!('ownerPhotoUrl' in data) || isSafeUrlOrEmpty(data.ownerPhotoUrl, 500)) &&
+      data.updatedAt is timestamp &&
+      data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+      data.updatedBy == request.auth.uid;
+    }
+
+    function isValidAroLinksLink(data) {
+      return data.keys().hasAll([
+        'label',
+        'destinationUrl',
+        'sequence',
+        'enabled',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'label',
+        'destinationUrl',
+        'sequence',
+        'enabled',
+        'customAlias',
+        'apiOptions',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+      isSafeHttpUrl(data.destinationUrl, 500) &&
+      data.sequence is int && data.sequence >= 1 && data.sequence <= 100 &&
+      data.enabled is bool &&
+      (!('customAlias' in data) || (data.customAlias is string && data.customAlias.size() <= 80)) &&
+      (!('apiOptions' in data) || (data.apiOptions is string && data.apiOptions.size() <= 300)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidKeySettings(data) {
+      return data.keys().hasAll([
+        'arolinksEnabled',
+        'keyGenerationEnabled',
+        'adPageCount',
+        'defaultDurationDays',
+        'singleDeviceBinding',
+        'maxActivationsPerKey',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.keys().hasOnly([
+        'arolinksEnabled',
+        'keyGenerationEnabled',
+        'keyVerificationRequired',
+        'botProtectionEnabled',
+        'adPageCount',
+        'defaultDurationDays',
+        'customDurationDays',
+        'singleDeviceBinding',
+        'maxActivationsPerKey',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.arolinksEnabled is bool &&
+      data.keyGenerationEnabled is bool &&
+      (!('keyVerificationRequired' in data) || data.keyVerificationRequired is bool) &&
+      (!('botProtectionEnabled' in data) || data.botProtectionEnabled is bool) &&
+      data.adPageCount is number && data.adPageCount >= 1 && data.adPageCount <= 15 &&
+      data.defaultDurationDays is number && data.defaultDurationDays >= 0 && data.defaultDurationDays <= 3650 &&
+      (!('customDurationDays' in data) || (data.customDurationDays is number && data.customDurationDays >= 0 && data.customDurationDays <= 3650)) &&
+      data.singleDeviceBinding is bool &&
+      data.maxActivationsPerKey is number && data.maxActivationsPerKey >= 1 && data.maxActivationsPerKey <= 100 &&
+      data.updatedAt is timestamp &&
+      data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+      data.updatedBy == request.auth.uid;
+    }
+
+    function isValidKeySession(data) {
+      return data.keys().hasAll([
+        'sessionId',
+        'deviceId',
+        'status',
+        'requiredSteps',
+        'completedSteps',
+        'createdAt',
+        'expiresAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'sessionId',
+        'deviceId',
+        'status',
+        'requiredSteps',
+        'completedSteps',
+        'issuedKeyCode',
+        'createdAt',
+        'expiresAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.sessionId) &&
+      isValidId(data.deviceId) &&
+      data.status in ['pending', 'completed', 'expired'] &&
+      data.requiredSteps is int && data.requiredSteps >= 1 && data.requiredSteps <= 15 &&
+      data.completedSteps is int && data.completedSteps >= 0 && data.completedSteps <= 15 &&
+      (!('issuedKeyCode' in data) || (data.issuedKeyCode is string && data.issuedKeyCode.size() <= 128)) &&
+      data.createdAt is timestamp &&
+      data.expiresAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAccessKey(data) {
+      return data.keys().hasAll([
+        'keyCode',
+        'durationDays',
+        'isLifetime',
+        'maxActivations',
+        'activationCount',
+        'status',
+        'source',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'keyCode',
+        'boundDeviceId',
+        'durationDays',
+        'isLifetime',
+        'maxActivations',
+        'activationCount',
+        'status',
+        'source',
+        'createdAt',
+        'expiresAt',
+        'updatedAt'
+      ]) &&
+      data.keyCode is string && data.keyCode.size() >= 6 && data.keyCode.size() <= 128 && data.keyCode.matches('^[a-zA-Z0-9_\\-]+$') &&
+      (!('boundDeviceId' in data) || (data.boundDeviceId is string && data.boundDeviceId.size() <= 128)) &&
+      data.durationDays is int && data.durationDays >= 0 && data.durationDays <= 3650 &&
+      data.isLifetime is bool &&
+      data.maxActivations is int && data.maxActivations >= 1 && data.maxActivations <= 100 &&
+      data.activationCount is int && data.activationCount >= 0 && data.activationCount <= 100 &&
+      data.status in ['unused', 'active', 'expired', 'revoked'] &&
+      data.source in ['arolinks', 'manual', 'free_access'] &&
+      data.createdAt is timestamp &&
+      (!('expiresAt' in data) || data.expiresAt is timestamp) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidKeyActivation(data) {
+      return data.keys().hasAll([
+        'deviceId',
+        'accessType',
+        'status',
+        'activatedAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'deviceId',
+        'keyCode',
+        'accessType',
+        'status',
+        'activatedAt',
+        'expiresAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.deviceId) &&
+      (!('keyCode' in data) || (data.keyCode is string && data.keyCode.size() <= 128)) &&
+      data.accessType in ['key', 'free_access'] &&
+      data.status in ['active', 'revoked', 'expired'] &&
+      data.activatedAt is timestamp &&
+      (!('expiresAt' in data) || data.expiresAt is timestamp) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['action', 'actor', 'targetId', 'createdAt']) &&
+      data.keys().hasOnly(['action', 'actor', 'targetId', 'detail', 'createdAt']) &&
+      data.action is string && data.action.size() >= 1 && data.action.size() <= 80 &&
+      data.actor is string && data.actor.size() >= 1 && data.actor.size() <= 128 &&
+      data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+      (!('detail' in data) || (data.detail is string && data.detail.size() <= 500)) &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+      data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+      isValidId(data.uid) && data.uid == userId &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+      data.role in ['admin', 'super_admin'] &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidPublicAsset(data) {
+      return data.keys().hasAll(['kind', 'mimeType', 'dataBase64', 'updatedAt', 'updatedBy']) &&
+      data.keys().hasOnly(['kind', 'mimeType', 'dataBase64', 'updatedAt', 'updatedBy']) &&
+      data.kind in ['logo', 'loading_logo', 'activation_photo', 'owner_photo', 'banner', 'announcement', 'asset'] &&
+      data.mimeType in ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] &&
+      data.dataBase64 is string && data.dataBase64.size() >= 10 && data.dataBase64.size() <= 480000 &&
+      data.updatedAt is timestamp &&
+      data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+      data.updatedBy == request.auth.uid;
+    }
+
+    // Connection test document (read-only single doc)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admins collection
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == userId));
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isAdmin() && isValidAdminUser(incoming(), userId) && incoming().createdAt == request.time;
+      allow update: if isValidId(userId) && isAdmin() && isValidAdminUser(incoming(), userId) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Public-readable branding and shutdown state; admin-only writes
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'main';
+      allow list: if isAdmin();
+      allow create: if isValidId(settingId) && settingId == 'main' && isAdmin() && isValidSiteSetting(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId) && settingId == 'main' && isAdmin() && isValidSiteSetting(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Existing AroLinks collection: strict admin-only management
+    match /arolinksLinks/{linkId} {
+      allow get: if isValidId(linkId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(linkId) && isAdmin() && isValidAroLinksLink(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(linkId) && isAdmin() && isValidAroLinksLink(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'destinationUrl', 'sequence', 'enabled', 'customAlias', 'apiOptions', 'updatedAt']);
+      allow delete: if isValidId(linkId) && isAdmin();
+    }
+
+    // Key generation settings: public read of main config, admin-only write
+    match /keySettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'main';
+      allow list: if isAdmin();
+      allow create: if isValidId(settingId) && settingId == 'main' && isAdmin() && isValidKeySettings(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId) && settingId == 'main' && isAdmin() && isValidKeySettings(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Key generation sessions: admin-only read/write
+    match /keyGenerationSessions/{sessionId} {
+      allow get: if isValidId(sessionId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(sessionId) && isAdmin() && isValidKeySession(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(sessionId) && isAdmin() && isValidKeySession(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'completedSteps', 'issuedKeyCode', 'expiresAt', 'updatedAt']);
+      allow delete: if isValidId(sessionId) && isAdmin();
+    }
+
+    // Access keys: admin-only read/write
+    match /accessKeys/{keyId} {
+      allow get: if isValidId(keyId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(keyId) && isAdmin() && isValidAccessKey(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(keyId) && isAdmin() && isValidAccessKey(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['boundDeviceId', 'durationDays', 'isLifetime', 'maxActivations', 'activationCount', 'status', 'expiresAt', 'updatedAt']);
+      allow delete: if isValidId(keyId) && isAdmin();
+    }
+
+    // Key activations and free access grants: admin-only read/write
+    match /keyActivations/{activationId} {
+      allow get: if isValidId(activationId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(activationId) && isAdmin() && isValidKeyActivation(incoming()) && incoming().activatedAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(activationId) && isAdmin() && isValidKeyActivation(incoming()) && incoming().activatedAt == existing().activatedAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'expiresAt', 'updatedAt']);
+      allow delete: if isValidId(activationId) && isAdmin();
+    }
+
+    // Key audit logs: admin append-only
+    match /keyAuditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin() && isValidAuditLog(incoming()) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Persistent uploaded image assets (admin write, direct ID read for /api/media proxy)
+    match /publicAssets/{assetId} {
+      allow get: if isValidId(assetId);
+      allow list: if false;
+      allow create: if isValidId(assetId) && isAdmin() && isValidPublicAsset(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(assetId) && isAdmin() && isValidPublicAsset(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(assetId) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "RaavanKingX Prep & Activation Hub",
+  "description": "Competitive exam books and interactive mock test portal powered by RaavanKingX with Firebase-backed AroLinks key activation and admin controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

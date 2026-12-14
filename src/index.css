@@ -1,0 +1,482 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root,
+  html[data-rkx-theme="obsidian"] {
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --rkx-bg: #060A17;
+    --rkx-bg-image:
+      radial-gradient(circle at 12% 8%, rgba(13, 120, 142, 0.28) 0%, transparent 46%),
+      radial-gradient(circle at 88% 92%, rgba(126, 34, 206, 0.32) 0%, transparent 48%),
+      radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.45) 0%, transparent 70%);
+    --rkx-header: rgba(6, 10, 23, 0.90);
+    --rkx-card: rgba(13, 19, 38, 0.95);
+    --rkx-card-solid: #0D1326;
+    --rkx-surface: #070B18;
+    --rkx-surface-2: #161F38;
+    --rkx-border: rgba(255, 255, 255, 0.09);
+    --rkx-text: #f8fafc;
+    --rkx-muted: #94a3b8;
+    --rkx-accent: #22d3ee;
+    --rkx-accent-text: #22d3ee;
+    --rkx-heading-accent: #fbbf24;
+    --rkx-cta-grad: linear-gradient(90deg, #22D3EE 0%, #4F7DF3 52%, #9333EA 100%);
+    --rkx-cta-rev: linear-gradient(90deg, #9333EA 0%, #4F7DF3 48%, #22D3EE 100%);
+    --rkx-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+  }
+
+  html[data-rkx-theme="black"] {
+    --rkx-bg: #000000;
+    --rkx-bg-image:
+      radial-gradient(circle at 15% 10%, rgba(249, 115, 22, 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 85% 90%, rgba(255, 255, 255, 0.05) 0%, transparent 42%);
+    --rkx-header: rgba(0, 0, 0, 0.94);
+    --rkx-card: rgba(12, 12, 16, 0.97);
+    --rkx-card-solid: #0C0C10;
+    --rkx-surface: #050507;
+    --rkx-surface-2: #17171E;
+    --rkx-border: rgba(255, 255, 255, 0.13);
+    --rkx-text: #ffffff;
+    --rkx-muted: #a1a1aa;
+    --rkx-accent: #22d3ee;
+    --rkx-accent-text: #38bdf8;
+    --rkx-heading-accent: #fbbf24;
+    --rkx-shadow: 0 24px 80px rgba(0, 0, 0, 0.9);
+  }
+
+  html[data-rkx-theme="white"] {
+    --rkx-bg: #F4F7FB;
+    --rkx-bg-image:
+      radial-gradient(circle at 12% 8%, rgba(249, 115, 22, 0.08) 0%, transparent 45%),
+      radial-gradient(circle at 88% 92%, rgba(14, 165, 233, 0.09) 0%, transparent 45%);
+    --rkx-header: rgba(255, 255, 255, 0.94);
+    --rkx-card: #FFFFFF;
+    --rkx-card-solid: #FFFFFF;
+    --rkx-surface: #F1F5F9;
+    --rkx-surface-2: #E2E8F0;
+    --rkx-border: rgba(15, 23, 42, 0.11);
+    --rkx-text: #0F172A;
+    --rkx-muted: #475569;
+    --rkx-accent: #0284C7;
+    --rkx-accent-text: #0284C7;
+    --rkx-heading-accent: #D97706;
+    --rkx-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Signature 2-Color Red & White Theme */
+  html[data-rkx-theme="red_white"] {
+    --rkx-bg: #FFFFFF;
+    --rkx-bg-image:
+      radial-gradient(circle at 10% 4%, rgba(220, 38, 38, 0.07) 0%, transparent 44%),
+      radial-gradient(circle at 90% 96%, rgba(185, 28, 28, 0.06) 0%, transparent 44%);
+    --rkx-header: rgba(255, 255, 255, 0.96);
+    --rkx-card: #FFFFFF;
+    --rkx-card-solid: #FFFFFF;
+    --rkx-surface: #FFF5F5;
+    --rkx-surface-2: #FEE2E2;
+    --rkx-border: rgba(220, 38, 38, 0.18);
+    --rkx-text: #18181B;
+    --rkx-muted: #52525B;
+    --rkx-accent: #DC2626;
+    --rkx-accent-text: #DC2626;
+    --rkx-heading-accent: #B91C1C;
+    --rkx-cta-grad: linear-gradient(90deg, #DC2626 0%, #B91C1C 100%);
+    --rkx-cta-rev: linear-gradient(90deg, #B91C1C 0%, #EF4444 100%);
+    --rkx-shadow: 0 18px 48px rgba(220, 38, 38, 0.10);
+  }
+
+  /* Vibrant Orange Text & Accent Mode */
+  html[data-rkx-accent="orange"] {
+    --rkx-text: #FF9F43;
+    --rkx-muted: #FDBA74;
+    --rkx-accent: #FF6B00;
+    --rkx-accent-text: #FB923C;
+    --rkx-heading-accent: #FF6B00;
+    --rkx-cta-grad: linear-gradient(90deg, #F97316 0%, #EA580C 52%, #F59E0B 100%);
+    --rkx-cta-rev: linear-gradient(90deg, #F59E0B 0%, #EA580C 48%, #F97316 100%);
+  }
+
+  html[data-rkx-theme="white"][data-rkx-accent="orange"],
+  html[data-rkx-theme="red_white"][data-rkx-accent="orange"] {
+    --rkx-text: #C2410C;
+    --rkx-muted: #9A3412;
+    --rkx-accent: #EA580C;
+    --rkx-accent-text: #EA580C;
+    --rkx-heading-accent: #EA580C;
+    --rkx-border: rgba(234, 88, 12, 0.22);
+    --rkx-surface: #FFF7ED;
+    --rkx-surface-2: #FFEDD5;
+  }
+
+  /* Bold Red Text Accent */
+  html[data-rkx-accent="red"] {
+    --rkx-text: #FCA5A5;
+    --rkx-muted: #F87171;
+    --rkx-accent: #EF4444;
+    --rkx-accent-text: #F87171;
+    --rkx-heading-accent: #EF4444;
+    --rkx-cta-grad: linear-gradient(90deg, #DC2626 0%, #B91C1C 100%);
+    --rkx-cta-rev: linear-gradient(90deg, #B91C1C 0%, #EF4444 100%);
+  }
+
+  html[data-rkx-theme="white"][data-rkx-accent="red"],
+  html[data-rkx-theme="red_white"][data-rkx-accent="red"] {
+    --rkx-text: #991B1B;
+    --rkx-muted: #B91C1C;
+    --rkx-accent: #DC2626;
+    --rkx-accent-text: #DC2626;
+    --rkx-heading-accent: #DC2626;
+    --rkx-border: rgba(220, 38, 38, 0.24);
+    --rkx-surface: #FFF5F5;
+    --rkx-surface-2: #FEE2E2;
+  }
+
+  /* Crisp Pure White Text Accent (stays high-contrast on light themes) */
+  html[data-rkx-accent="white"] {
+    --rkx-text: #FFFFFF;
+    --rkx-muted: #E2E8F0;
+    --rkx-accent: #FFFFFF;
+    --rkx-accent-text: #F8FAFC;
+    --rkx-heading-accent: #FFFFFF;
+  }
+
+  html[data-rkx-theme="white"][data-rkx-accent="white"],
+  html[data-rkx-theme="red_white"][data-rkx-accent="white"] {
+    --rkx-text: #0F172A;
+    --rkx-muted: #475569;
+    --rkx-accent: #DC2626;
+    --rkx-accent-text: #DC2626;
+    --rkx-heading-accent: #B91C1C;
+  }
+
+  /* Selectable Font Family Presets */
+  html[data-rkx-font="modern"] {
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  html[data-rkx-font="editorial"] {
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  html[data-rkx-font="condensed"] {
+    --font-display: 'Oswald', system-ui, sans-serif;
+    --font-sans: 'DM Sans', system-ui, sans-serif;
+  }
+
+  html[data-rkx-font="clean"] {
+    --font-display: 'DM Sans', system-ui, sans-serif;
+    --font-sans: 'DM Sans', system-ui, sans-serif;
+  }
+
+  html[data-rkx-font="mono"] {
+    --font-display: 'JetBrains Mono', ui-monospace, monospace;
+    --font-sans: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  /* Font Scale */
+  html[data-rkx-scale="compact"] {
+    font-size: 14.5px;
+  }
+  html[data-rkx-scale="normal"] {
+    font-size: 16px;
+  }
+  html[data-rkx-scale="large"] {
+    font-size: 17.5px;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--rkx-bg);
+    color: var(--rkx-text);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.rkx-ambient-bg {
+  background-color: var(--rkx-bg);
+  background-image: var(--rkx-bg-image);
+  color: var(--rkx-text);
+}
+
+.rkx-header-bar {
+  background-color: var(--rkx-header);
+  border-color: var(--rkx-border);
+}
+
+.rkx-card {
+  background-color: var(--rkx-card);
+  border-color: var(--rkx-border);
+  color: var(--rkx-text);
+  box-shadow: var(--rkx-shadow);
+}
+
+.rkx-card-flat {
+  background-color: var(--rkx-card-solid);
+  border-color: var(--rkx-border);
+  color: var(--rkx-text);
+}
+
+.rkx-surface {
+  background-color: var(--rkx-surface);
+  border-color: var(--rkx-border);
+  color: var(--rkx-text);
+}
+
+.rkx-surface-2 {
+  background-color: var(--rkx-surface-2);
+  border-color: var(--rkx-border);
+  color: var(--rkx-text);
+}
+
+.rkx-text-primary {
+  color: var(--rkx-text);
+}
+
+.rkx-text-muted {
+  color: var(--rkx-muted);
+}
+
+.rkx-text-accent {
+  color: var(--rkx-accent-text);
+}
+
+.rkx-text-brand-accent {
+  color: var(--rkx-heading-accent);
+}
+
+.rkx-border {
+  border-color: var(--rkx-border);
+}
+
+.rkx-cta-primary {
+  background-image: var(--rkx-cta-grad);
+  color: #ffffff;
+}
+
+.rkx-cta-reversed {
+  background-image: var(--rkx-cta-rev);
+  color: #ffffff;
+}
+
+/* Light-theme safety adjustments for secondary text labels inside non-button blocks */
+html[data-rkx-theme="white"] .rkx-white-invert-text,
+html[data-rkx-theme="red_white"] .rkx-white-invert-text {
+  color: #0F172A;
+}
+
+html[data-rkx-theme="white"][data-rkx-accent="orange"] .rkx-white-invert-text,
+html[data-rkx-theme="red_white"][data-rkx-accent="orange"] .rkx-white-invert-text {
+  color: #C2410C;
+}
+
+@keyframes rkxSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rkxSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes rkxPulseScale {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes rkxShimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes rkxBlinkBorderCyan {
+  0%, 100% {
+    border-color: rgba(34, 211, 238, 0.35);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(34, 211, 238, 0.25);
+  }
+  50% {
+    border-color: rgba(34, 211, 238, 0.95);
+    box-shadow: 0 24px 90px rgba(0, 0, 0, 0.85), 0 0 38px rgba(34, 211, 238, 0.45);
+  }
+}
+
+@keyframes rkxBlinkBorderUrgent {
+  0%, 100% {
+    border-color: rgba(244, 63, 94, 0.4);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(244, 63, 94, 0.25);
+  }
+  50% {
+    border-color: rgba(251, 113, 133, 0.95);
+    box-shadow: 0 24px 90px rgba(0, 0, 0, 0.85), 0 0 42px rgba(244, 63, 94, 0.5);
+  }
+}
+
+@keyframes rkxBlinkBorderGold {
+  0%, 100% {
+    border-color: rgba(245, 158, 11, 0.4);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(245, 158, 11, 0.25);
+  }
+  50% {
+    border-color: rgba(251, 191, 36, 0.95);
+    box-shadow: 0 24px 90px rgba(0, 0, 0, 0.85), 0 0 40px rgba(245, 158, 11, 0.45);
+  }
+}
+
+@keyframes rkxBlinkOpacity {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+@keyframes rkxLogoFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes rkxLogoFlip3d {
+  0% {
+    transform: perspective(500px) rotateY(0deg);
+  }
+  50% {
+    transform: perspective(500px) rotateY(180deg);
+  }
+  100% {
+    transform: perspective(500px) rotateY(360deg);
+  }
+}
+
+@keyframes rkxNeonPulseRing {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+@keyframes rkxRadarWave {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+.rkx-spin-slow {
+  animation: rkxSpinSlow 14s linear infinite;
+}
+
+.rkx-spin-reverse {
+  animation: rkxSpinReverse 10s linear infinite;
+}
+
+.rkx-pulse-scale {
+  animation: rkxPulseScale 2.8s ease-in-out infinite;
+}
+
+.rkx-anim-float {
+  animation: rkxLogoFloat 2.4s ease-in-out infinite;
+}
+
+.rkx-anim-flip3d {
+  animation: rkxLogoFlip3d 3.4s ease-in-out infinite;
+}
+
+.rkx-anim-neon-ring {
+  animation: rkxNeonPulseRing 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.rkx-anim-radar-1 {
+  animation: rkxRadarWave 2.2s ease-out infinite;
+}
+
+.rkx-anim-radar-2 {
+  animation: rkxRadarWave 2.2s ease-out 1.1s infinite;
+}
+
+.rkx-shimmer {
+  animation: rkxShimmer 2.4s ease-in-out infinite;
+}
+
+.rkx-blink-cyan {
+  animation: rkxBlinkBorderCyan 1.25s ease-in-out infinite;
+}
+
+.rkx-blink-urgent {
+  animation: rkxBlinkBorderUrgent 1.1s ease-in-out infinite;
+}
+
+.rkx-blink-gold {
+  animation: rkxBlinkBorderGold 1.25s ease-in-out infinite;
+}
+
+.rkx-blink-badge {
+  animation: rkxBlinkOpacity 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rkx-spin-slow,
+  .rkx-spin-reverse,
+  .rkx-pulse-scale,
+  .rkx-anim-float,
+  .rkx-anim-flip3d,
+  .rkx-anim-neon-ring,
+  .rkx-anim-radar-1,
+  .rkx-anim-radar-2,
+  .rkx-shimmer,
+  .rkx-blink-cyan,
+  .rkx-blink-urgent,
+  .rkx-blink-gold,
+  .rkx-blink-badge {
+    animation: none !important;
+  }
+}
